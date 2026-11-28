@@ -368,12 +368,6 @@ button.chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 .card-title:hover { text-decoration: underline; }
 
-/* Описание в строке с названием — как в книге */
-.card-desc {
-  color: var(--text-faint);
-  font-size: 0.88rem;
-}
-
 .card-side {
   display: flex;
   align-items: center;

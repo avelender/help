@@ -487,13 +487,6 @@
     title.textContent = r.title;
     main.appendChild(title);
 
-    if (r.description) {
-      var desc = document.createElement('span');
-      desc.className = 'card-desc';
-      desc.textContent = ' — ' + r.description;
-      main.appendChild(desc);
-    }
-
     card.appendChild(main);
 
     var side = document.createElement('div');
