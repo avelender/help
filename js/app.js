@@ -16,11 +16,9 @@
     search: document.getElementById('search'),
     filters: document.getElementById('filters'),
     catTitle: document.getElementById('cat-title'),
-    copyLink: document.getElementById('copy-link'),
     resultsInfo: document.getElementById('results-info'),
     list: document.getElementById('resource-list'),
-    content: document.getElementById('content'),
-    toast: document.getElementById('toast')
+    content: document.getElementById('content')
   };
 
   var state = { category: ALL, q: '', tags: [] };
@@ -593,45 +591,6 @@
     });
   }
 
-  // ---------- Копирование ссылки и уведомления ----------
-
-  var toastTimer = null;
-  function showToast(text) {
-    els.toast.textContent = text;
-    els.toast.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { els.toast.hidden = true; }, 2000);
-  }
-
-  function initCopyLink() {
-    els.copyLink.addEventListener('click', function () {
-      writeHash();
-      var url = location.href;
-      function ok() { showToast('Ссылка скопирована'); }
-      function fail() {
-        // Резервный путь для старых браузеров
-        var ta = document.createElement('textarea');
-        ta.value = url;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          ok();
-        } catch (e) {
-          showToast('Не удалось скопировать — скопируйте адрес из строки браузера');
-        }
-        document.body.removeChild(ta);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(ok, fail);
-      } else {
-        fail();
-      }
-    });
-  }
-
   // ---------- Состояние каталога ----------
 
   function selectCategory(id) {
@@ -678,7 +637,6 @@
   function init() {
     initTheme();
     initMenu();
-    initCopyLink();
 
     els.search.addEventListener('input', debounce(function () {
       state.q = els.search.value.trim();
