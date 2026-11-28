@@ -368,13 +368,7 @@ button.chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 .card-title:hover { text-decoration: underline; }
 
-.card-side {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
-}
-
+/* Домен прилипает к названию ссылки */
 .card-domain {
   color: var(--text-faint);
   font-size: 0.8rem;
@@ -446,7 +440,6 @@ button.chip:hover { border-color: var(--accent); color: var(--accent); }
   .menu-toggle { padding: 8px 10px; }
   .content { padding: 12px 12px 32px; }
   .card { flex-wrap: wrap; }
-  .card-side { flex-wrap: wrap; justify-content: flex-start; }
   .theme-btn { padding: 7px 8px; }
 }
 

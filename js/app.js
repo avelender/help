@@ -487,15 +487,12 @@
     title.textContent = r.title;
     main.appendChild(title);
 
-    card.appendChild(main);
-
-    var side = document.createElement('div');
-    side.className = 'card-side';
-
     var domain = document.createElement('span');
     domain.className = 'card-domain';
     domain.textContent = domainOf(r.url);
-    side.appendChild(domain);
+    main.appendChild(domain);
+
+    card.appendChild(main);
 
     if (r.tags.length) {
       var tagWrap = document.createElement('div');
@@ -508,10 +505,8 @@
         tagBtn.textContent = t;
         tagWrap.appendChild(tagBtn);
       });
-      side.appendChild(tagWrap);
+      card.appendChild(tagWrap);
     }
-
-    card.appendChild(side);
 
     // Клик по карточке вне ссылок и тегов — открыть ресурс
     card.addEventListener('click', function (e) {
