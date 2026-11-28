@@ -365,11 +365,15 @@
       var msg = document.createElement('div');
       msg.className = 'state-message';
       var p1 = document.createElement('p');
-      p1.textContent = 'Ничего не найдено.';
-      var p2 = document.createElement('p');
-      p2.textContent = 'Попробуйте изменить запрос или сбросить фильтры.';
       msg.appendChild(p1);
-      msg.appendChild(p2);
+      if (!state.q && !state.tags.length) {
+        p1.textContent = 'В этом разделе пока нет ресурсов.';
+      } else {
+        p1.textContent = 'Ничего не найдено.';
+        var p2 = document.createElement('p');
+        p2.textContent = 'Попробуйте изменить запрос или сбросить фильтры.';
+        msg.appendChild(p2);
+      }
       els.list.appendChild(msg);
       return;
     }

@@ -46,6 +46,12 @@
         { "id": "useful-it", "name": "ИТ", "order": 2, "children": [] },
         { "id": "useful-storage", "name": "Накопители и RAID", "order": 3, "children": [] }
       ]
+    },
+    {
+      "id": "add-remove",
+      "name": "Добавить/удалить",
+      "order": 7,
+      "children": []
     }
   ],
   "resources": [
