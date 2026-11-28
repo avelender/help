@@ -62,13 +62,15 @@
   function softValidate(data) {
     var problems = [];
     var seenIds = new Set();
-    var cats = [];
     var res = [];
 
     var catById = new Set();
 
-    function walkCats(list, depth) {
-      if (!Array.isArray(list)) { problems.push('categories должен быть массивом'); return; }
+    // Рекурсивная проверка с СОХРАНЕНИЕМ вложенности категорий.
+    // Возвращает новый чистый массив дерева категорий.
+    function cleanCats(list) {
+      var out = [];
+      if (!Array.isArray(list)) { problems.push('categories должен быть массивом'); return out; }
       list.forEach(function (c) {
         if (!c || typeof c !== 'object') { problems.push('Пропущена категория: не объект'); return; }
         var id = c.id;
@@ -82,12 +84,18 @@
         }
         seenIds.add(id);
         catById.add(id);
-        cats.push(c);
-        if (Array.isArray(c.children)) walkCats(c.children, depth + 1);
+        out.push({
+          id: id,
+          name: c.name,
+          order: typeof c.order === 'number' ? c.order : 0,
+          children: cleanCats(c.children)
+        });
       });
+      return out;
     }
 
-    if (data && Array.isArray(data.categories)) walkCats(data.categories, 0);
+    var cats = [];
+    if (data && Array.isArray(data.categories)) cats = cleanCats(data.categories);
     else problems.push('В данных отсутствует массив categories');
 
     if (data && Array.isArray(data.resources)) {
