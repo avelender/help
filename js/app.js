@@ -478,14 +478,11 @@
     card.className = 'card';
     card.setAttribute('data-url', r.url);
 
-    var avatar = document.createElement('div');
-    avatar.className = 'card-avatar';
-    avatar.setAttribute('aria-hidden', 'true');
-    avatar.textContent = (domainOf(r.url).replace(/^([a-z0-9-]+)\..*$/i, '$1')[0] || '·');
-    card.appendChild(avatar);
+    var main = document.createElement('div');
+    main.className = 'card-main';
 
-    var body = document.createElement('div');
-    body.className = 'card-body';
+    var topline = document.createElement('div');
+    topline.className = 'card-topline';
 
     var title = document.createElement('a');
     title.className = 'card-title';
@@ -493,22 +490,23 @@
     title.target = '_blank';
     title.rel = 'noopener noreferrer';
     title.textContent = r.title;
-    body.appendChild(title);
+    topline.appendChild(title);
+
+    var domain = document.createElement('span');
+    domain.className = 'card-domain';
+    domain.textContent = domainOf(r.url);
+    topline.appendChild(domain);
+
+    main.appendChild(topline);
 
     if (r.description) {
       var desc = document.createElement('p');
       desc.className = 'card-desc';
       desc.textContent = r.description;
-      body.appendChild(desc);
+      main.appendChild(desc);
     }
 
-    var meta = document.createElement('div');
-    meta.className = 'card-meta';
-
-    var domain = document.createElement('span');
-    domain.className = 'card-domain';
-    domain.textContent = domainOf(r.url);
-    meta.appendChild(domain);
+    card.appendChild(main);
 
     if (r.tags.length) {
       var tagWrap = document.createElement('div');
@@ -521,11 +519,8 @@
         tagBtn.textContent = t;
         tagWrap.appendChild(tagBtn);
       });
-      meta.appendChild(tagWrap);
+      card.appendChild(tagWrap);
     }
-
-    body.appendChild(meta);
-    card.appendChild(body);
 
     // Клик по карточке вне ссылок и тегов — открыть ресурс
     card.addEventListener('click', function (e) {

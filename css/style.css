@@ -363,63 +363,55 @@ button.chip:hover { border-color: var(--accent); color: var(--accent); }
 .resource-list { display: block; }
 
 .card {
-  padding: 14px 2px 16px;
+  padding: 8px 2px;
   border-bottom: 1px solid var(--border-soft);
-  display: grid;
-  grid-template-columns: 38px 1fr;
-  gap: 4px 14px;
-  align-items: start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 18px;
 }
 .card:first-child { border-top: 1px solid var(--border-soft); }
 .card:hover { background: var(--bg-hover); }
 
-.card-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 1.1rem;
+.card-main { min-width: 0; }
+
+.card-topline {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  text-transform: uppercase;
-  grid-row: 1 / span 2;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
 }
 
 .card-title {
   font-weight: 500;
-  font-size: 1.02rem;
+  font-size: 0.98rem;
   color: var(--accent);
   overflow-wrap: anywhere;
-  align-self: center;
 }
 .card-title:hover { text-decoration: underline; }
 
-.card-body { min-width: 0; }
-
-.card-desc {
-  margin: 0 0 6px;
-  color: var(--text);
-  font-size: 0.92rem;
-}
-
-.card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  min-width: 0;
-}
-
 .card-domain {
   color: var(--text-faint);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
+  flex-shrink: 0;
   overflow-wrap: anywhere;
 }
 
-.card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.card-desc {
+  margin: 1px 0 0;
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+  max-width: 40%;
+}
 
 /* Служебные состояния */
 .state-message {
@@ -492,8 +484,8 @@ button.chip:hover { border-color: var(--accent); color: var(--accent); }
   .menu-toggle span { display: none; }
   .menu-toggle { padding: 8px 10px; }
   .content { padding: 12px 12px 32px; }
-  .card { grid-template-columns: 34px 1fr; }
-  .card-avatar { width: 34px; height: 34px; font-size: 1rem; }
+  .card { flex-wrap: wrap; }
+  .card-tags { max-width: none; }
   .theme-btn { padding: 7px 8px; }
 }
 
