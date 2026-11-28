@@ -4,7 +4,6 @@
   'use strict';
 
   var THEME_KEY = 'secutar-help-theme';
-  var EXPANDED_KEY = 'secutar-help-expanded';
   var SEARCH_DEBOUNCE_MS = 150;
   var ALL = 'all';
 
@@ -30,7 +29,6 @@
   var categories = new Map();     // id -> {cat, path, descendants:Set, count}
   var tagCounts = new Map();      // tag -> число ресурсов
   var searchIndex = new Map();    // resource id -> строка для поиска
-  var expanded = loadExpanded();
 
   // ---------- Утилиты ----------
 
@@ -46,17 +44,6 @@
   function debounce(fn, ms) {
     var t;
     return function () { clearTimeout(t); t = setTimeout(fn, ms); };
-  }
-
-  function loadExpanded() {
-    try {
-      var raw = JSON.parse(localStorage.getItem(EXPANDED_KEY) || '[]');
-      return Array.isArray(raw) ? new Set(raw.filter(function (x) { return typeof x === 'string'; })) : new Set();
-    } catch (e) { return new Set(); }
-  }
-
-  function saveExpanded() {
-    try { localStorage.setItem(EXPANDED_KEY, JSON.stringify(Array.from(expanded))); } catch (e) { /* ignore */ }
   }
 
   // ---------- Загрузка и мягкая валидация данных ----------
@@ -238,7 +225,7 @@
     var rootUl = document.createElement('ul');
     rootUl.className = 'tree-root';
     catalog.categories.forEach(function (root) {
-      rootUl.appendChild(renderNode(root, 0));
+      rootUl.appendChild(renderNode(root));
     });
     els.tree.appendChild(rootUl);
 
@@ -246,29 +233,12 @@
     refreshTree();
   }
 
-  function renderNode(cat, depth) {
+  function renderNode(cat) {
+    // Меню плоское, как оглавление книги: только разделы, без подкатегорий.
+    // Подрубрики показываются заголовками внутри страницы раздела (renderMain).
     var li = document.createElement('li');
     li.className = 'tree-node';
     li.setAttribute('data-id', cat.id);
-
-    var row = document.createElement('div');
-    row.className = 'tree-row';
-
-    var hasChildren = Array.isArray(cat.children) && cat.children.length > 0;
-
-    var toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'tree-toggle' + (hasChildren ? '' : ' no-children');
-    if (hasChildren) {
-      toggle.setAttribute('aria-expanded', String(expanded.has(cat.id)));
-      toggle.setAttribute('aria-label', 'Развернуть/свернуть «' + cat.name + '»');
-      var arrow = document.createElement('span');
-      arrow.className = 'arrow';
-      arrow.setAttribute('aria-hidden', 'true');
-      arrow.textContent = '▸';
-      toggle.appendChild(arrow);
-    }
-    row.appendChild(toggle);
 
     var link = document.createElement('button');
     link.type = 'button';
@@ -281,31 +251,12 @@
     count.className = 'tree-count';
     count.textContent = String(categories.get(cat.id).count);
     link.appendChild(count);
-    row.appendChild(link);
 
-    li.appendChild(row);
-
-    if (hasChildren) {
-      var ul = document.createElement('ul');
-      ul.className = 'tree-children';
-      cat.children.forEach(function (child) { ul.appendChild(renderNode(child, depth + 1)); });
-      li.appendChild(ul);
-    }
-
+    li.appendChild(link);
     return li;
   }
 
   function onTreeClick(e) {
-    var toggleBtn = e.target.closest('.tree-toggle:not(.no-children)');
-    if (toggleBtn) {
-      var node = toggleBtn.closest('.tree-node');
-      var id = node.getAttribute('data-id');
-      if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
-      saveExpanded();
-      node.setAttribute('data-open', String(expanded.has(id)));
-      toggleBtn.setAttribute('aria-expanded', String(expanded.has(id)));
-      return;
-    }
     var link = e.target.closest('.tree-link');
     if (link) {
       selectCategory(link.getAttribute('data-id'));
@@ -314,11 +265,6 @@
   }
 
   function refreshTree() {
-    var nodes = els.tree.querySelectorAll('.tree-node');
-    Array.prototype.forEach.call(nodes, function (node) {
-      var id = node.getAttribute('data-id');
-      node.setAttribute('data-open', String(expanded.has(id)));
-    });
     var links = els.tree.querySelectorAll('.tree-link');
     Array.prototype.forEach.call(links, function (link) {
       if (link.getAttribute('data-id') === state.category) {
@@ -428,9 +374,36 @@
       return;
     }
 
-    var frag = document.createDocumentFragment();
-    list.forEach(function (r) { frag.appendChild(renderCard(r)); });
-    els.list.appendChild(frag);
+    var entry = state.category !== ALL ? categories.get(state.category) : null;
+    var hasSubgroups = !!(entry && Array.isArray(entry.cat.children) && entry.cat.children.length > 0);
+
+    if (!hasSubgroups) {
+      var frag = document.createDocumentFragment();
+      list.forEach(function (r) { frag.appendChild(renderCard(r)); });
+      els.list.appendChild(frag);
+      return;
+    }
+
+    // Раздел с подрубриками: ресурсы группируются под заголовками, как в книге
+    var direct = list.filter(function (r) { return r.category === state.category; });
+    if (direct.length) {
+      var ownWrap = document.createElement('div');
+      ownWrap.className = 'resource-group';
+      direct.forEach(function (r) { ownWrap.appendChild(renderCard(r)); });
+      els.list.appendChild(ownWrap);
+    }
+    entry.cat.children.forEach(function (child) {
+      var sub = list.filter(function (r) { return r.category === child.id; });
+      if (!sub.length) return;
+      var h = document.createElement('h2');
+      h.className = 'group-title';
+      h.textContent = child.name;
+      els.list.appendChild(h);
+      var wrap = document.createElement('div');
+      wrap.className = 'resource-group';
+      sub.forEach(function (r) { wrap.appendChild(renderCard(r)); });
+      els.list.appendChild(wrap);
+    });
   }
 
   function renderFilters() {
@@ -656,12 +629,6 @@
 
   function selectCategory(id) {
     state.category = categories.has(id) ? id : ALL;
-    // Автоматически раскрыть ветви до выбранной категории
-    if (state.category !== ALL) {
-      var path = categories.get(state.category).path;
-      for (var i = 0; i < path.length - 1; i++) expanded.add(path[i]);
-      saveExpanded();
-    }
     update(true);
     els.content.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });

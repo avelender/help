@@ -204,38 +204,6 @@ button {
   margin: 0;
   padding: 0;
 }
-.tree ul ul { padding-left: 18px; }
-
-.tree-node[data-open="true"] > .tree-children { display: block; }
-.tree-node[data-open="false"] > .tree-children { display: none; }
-
-.tree-row {
-  display: flex;
-  align-items: center;
-  border-radius: 8px;
-}
-
-.tree-toggle {
-  flex-shrink: 0;
-  width: 28px;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-faint);
-  border-radius: 6px;
-}
-.tree-toggle:hover { color: var(--text-strong); background: var(--bg-hover); }
-.tree-toggle .arrow {
-  transition: transform 0.12s ease;
-  display: inline-block;
-}
-.tree-node[data-open="true"] > .tree-row .tree-toggle .arrow {
-  transform: rotate(90deg);
-}
-/* Ветвь без дочерних категорий — стрелка не нужна вовсе,
-   чтобы названия стояли вплотную к левому краю */
-.tree-toggle.no-children { display: none; }
 
 .tree-link {
   flex: 1;
@@ -378,6 +346,14 @@ button.chip:hover { border-color: var(--accent); color: var(--accent); }
   margin: 0 0 10px;
   color: var(--text-faint);
   font-size: 0.9rem;
+}
+
+/* Заголовок подрубрики внутри страницы раздела */
+.group-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-strong);
+  margin: 24px 0 2px;
 }
 
 /* ============================================================
@@ -524,5 +500,4 @@ button.chip:hover { border-color: var(--accent); color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .sidebar { transition: none; }
-  .tree-toggle .arrow { transition: none; }
 }
