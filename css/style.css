@@ -368,8 +368,9 @@ button.chip:hover { border-color: var(--accent); color: var(--accent); }
 }
 .card-title:hover { text-decoration: underline; }
 
-/* Домен прилипает к названию ссылки */
+/* Домен прилипает к названию ссылки, но с небольшим отступом */
 .card-domain {
+  margin-left: 8px;
   color: var(--text-faint);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
