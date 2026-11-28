@@ -479,32 +479,30 @@
     var main = document.createElement('div');
     main.className = 'card-main';
 
-    var topline = document.createElement('div');
-    topline.className = 'card-topline';
-
     var title = document.createElement('a');
     title.className = 'card-title';
     title.href = r.url;
     title.target = '_blank';
     title.rel = 'noopener noreferrer';
     title.textContent = r.title;
-    topline.appendChild(title);
-
-    var domain = document.createElement('span');
-    domain.className = 'card-domain';
-    domain.textContent = domainOf(r.url);
-    topline.appendChild(domain);
-
-    main.appendChild(topline);
+    main.appendChild(title);
 
     if (r.description) {
-      var desc = document.createElement('p');
+      var desc = document.createElement('span');
       desc.className = 'card-desc';
-      desc.textContent = r.description;
+      desc.textContent = ' — ' + r.description;
       main.appendChild(desc);
     }
 
     card.appendChild(main);
+
+    var side = document.createElement('div');
+    side.className = 'card-side';
+
+    var domain = document.createElement('span');
+    domain.className = 'card-domain';
+    domain.textContent = domainOf(r.url);
+    side.appendChild(domain);
 
     if (r.tags.length) {
       var tagWrap = document.createElement('div');
@@ -517,8 +515,10 @@
         tagBtn.textContent = t;
         tagWrap.appendChild(tagBtn);
       });
-      card.appendChild(tagWrap);
+      side.appendChild(tagWrap);
     }
+
+    card.appendChild(side);
 
     // Клик по карточке вне ссылок и тегов — открыть ресурс
     card.addEventListener('click', function (e) {
